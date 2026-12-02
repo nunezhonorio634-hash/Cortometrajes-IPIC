@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Administración | Cortometrajes IPIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script>
+    try {
+      document.documentElement.dataset.theme = (localStorage.getItem("tema") || "").replace(/"/g, "") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch (e) {}
+  </script>
+</head>
+<body class="pagina-admin">
+
+  <!-- ===== Inicio de sesión ===== -->
+  <div class="login" id="vista-login">
+    <div class="login-caja">
+      <a class="volver" href="index.html">← Volver al sitio</a>
+      <!-- admin.html → administrador · admin.html?subir → salón con licencia -->
+      <h1 id="login-titulo">Administrador</h1>
+
+      <!-- Administrador -->
+      <form id="form-login">
+        <label>Usuario
+          <input class="campo" id="login-usuario" autocomplete="username" required>
+        </label>
+        <label>Contraseña
+          <input class="campo" id="login-clave" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="mensaje-error" id="login-error" hidden>Usuario o contraseña incorrectos.</p>
+        <button class="boton boton-primario" type="submit">Entrar</button>
+        <p class="cambiar-acceso">¿Tu salón va a subir un corto? <a href="admin.html?subir">Entra con tu licencia</a></p>
+      </form>
+
+      <!-- Salón o grado con licencia -->
+      <form id="form-licencia-login" hidden>
+        <p class="ayuda">Escribe la licencia que te dio tu profesor(a) para subir los cortometrajes de tu salón.</p>
+        <label>Licencia
+          <input class="campo campo-codigo" id="login-licencia" placeholder="Ej. 1PRO-ABCD-EFGH" autocomplete="off" spellcheck="false" required>
+        </label>
+        <p class="mensaje-error" id="licencia-error" hidden></p>
+        <button class="boton boton-primario" type="submit">Entrar</button>
+        <p class="cambiar-acceso">¿Eres administrador? <a href="admin.html">Entra aquí</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Panel ===== -->
+  <div class="panel" id="vista-panel" hidden>
+    <header class="panel-barra">
+      <div class="panel-titulo">
+        <strong id="panel-tipo">Administración</strong>
+        <span id="panel-nombre"></span>
+      </div>
+      <a href="index.html" target="_blank">Ver sitio ↗</a>
+      <button class="boton-claro" id="btn-salir" type="button">Cerrar sesión</button>
+    </header>
+
+    <div class="panel-cuerpo">
+      <nav class="menu-admin" aria-label="Secciones del panel">
+        <a href="#resumen" data-modo="admin">Resumen</a>
+        <a href="#videos">Videos</a>
+        <a href="#salones" data-modo="admin">Salones</a>
+        <a href="#licencias" data-modo="admin">Licencias</a>
+        <a href="#sitio" data-modo="admin">Sitio y créditos</a>
+        <a href="#respaldo" data-modo="admin">Publicar y respaldo</a>
+        <a href="#enviar" data-modo="licencia">Enviar cambios</a>
+      </nav>
+
+      <main class="panel-contenido">
+
+        <!-- Resumen -->
+        <section class="seccion-admin" id="sec-resumen">
+          <h1>Resumen</h1>
+          <div class="nota" id="estado-datos"></div>
+          <div class="resumen-cifras" id="resumen-cifras"></div>
+
+          <h2>Pendientes</h2>
+          <div id="pendientes"></div>
+
+          <h2>Por salón</h2>
+          <div class="tabla-contenedor">
+            <table>
+              <thead><tr><th>Salón</th><th>Videos</th><th>Alumnos</th><th>Página</th></tr></thead>
+              <tbody id="tabla-resumen"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Videos -->
+        <section class="seccion-admin" id="sec-videos" hidden>
+          <div class="nota" id="nota-licencia" hidden></div>
+          <div class="encabezado">
+            <h1>Videos</h1>
+            <button class="boton boton-primario" id="btn-nuevo-video" type="button">+ Agregar video</button>
+          </div>
+          <div class="herramientas">
+            <select id="filtro-salon" aria-label="Filtrar por salón"></select>
+            <input type="search" id="filtro-texto" aria-label="Buscar" placeholder="Buscar por título o autor">
+          </div>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr><th>Salón</th><th>Equipo</th><th>Título</th><th>Autores</th><th>Video</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="tabla-videos"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Salones -->
+        <section class="seccion-admin" id="sec-salones" hidden>
+          <h1>Salones</h1>
+          <p class="ayuda parrafo">
+            Son seis salones porque cada uno tiene su propia página (<code>grupo1.html</code> a <code>grupo6.html</code>).
+            Aquí se cambia el grado, la especialidad, la descripción y el color de cada uno.
+          </p>
+          <div class="tabla-contenedor">
+            <table>
+              <thead><tr><th>Página</th><th>Salón</th><th>Descripción</th><th>Color</th><th>Videos</th><th></th></tr></thead>
+              <tbody id="tabla-salones"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Licencias -->
+        <section class="seccion-admin" id="sec-licencias" hidden>
+          <div class="encabezado">
+            <h1>Licencias</h1>
+            <button class="boton boton-primario" id="btn-nueva-licencia" type="button">+ Generar licencias</button>
+          </div>
+
+          <div class="nota">
+            Cada licencia es un código para que <strong>un salón</strong> o <strong>un grado completo</strong> suba sus
+            cortometrajes desde <strong>Subir corto</strong>. Ver los cortos no necesita licencia: cualquiera puede verlos.
+            Las licencias nuevas funcionan en otras computadoras hasta que publiques el <code>data.js</code>.
+          </div>
+
+          <div class="herramientas">
+            <select id="filtro-licencias" aria-label="Filtrar licencias">
+              <option value="">Todas las licencias</option>
+              <option value="Activa">Activas</option>
+              <option value="Desactivada">Desactivadas</option>
+              <option value="Vencida">Vencidas</option>
+            </select>
+          </div>
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr><th>Código</th><th>Para</th><th>Nombre</th><th>Vence</th><th>Estado</th><th>Acciones</th></tr>
+              </thead>
+              <tbody id="tabla-licencias"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Sitio y créditos -->
+        <section class="seccion-admin" id="sec-sitio" hidden>
+          <h1>Sitio y créditos</h1>
+          <form class="formulario" id="form-sitio">
+            <fieldset>
+              <legend>Información del sitio</legend>
+              <label>Nombre del sitio <input class="campo" id="sitio-nombre" required maxlength="60"></label>
+              <label>Escuela <input class="campo" id="sitio-escuela" maxlength="100"></label>
+              <label>Descripción de la página de inicio
+                <textarea class="campo" id="sitio-descripcion" rows="3" maxlength="400"></textarea>
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>Créditos del pie de página</legend>
+              <label>Hecho por <span class="ayuda">Un nombre por línea</span>
+                <textarea class="campo" id="sitio-autores" rows="3"></textarea>
+              </label>
+              <div class="fila-2">
+                <label>Materia <input class="campo" id="sitio-materia" maxlength="80"></label>
+                <label>Profesor(a) <input class="campo" id="sitio-profesor" maxlength="80"></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Acceso al panel</legend>
+              <label>Usuario <input class="campo" id="admin-usuario" required autocomplete="username"></label>
+              <div class="fila-2">
+                <label>Nueva contraseña <span class="ayuda">Déjala vacía para no cambiarla</span>
+                  <input class="campo" id="admin-clave" type="password" autocomplete="new-password">
+                </label>
+                <label>Repetir contraseña
+                  <input class="campo" id="admin-clave2" type="password" autocomplete="new-password">
+                </label>
+              </div>
+            </fieldset>
+
+            <div><button class="boton boton-primario" type="submit">Guardar cambios</button></div>
+          </form>
+        </section>
+
+        <!-- Publicar y respaldo -->
+        <section class="seccion-admin" id="sec-respaldo" hidden>
+          <h1>Publicar y respaldo</h1>
+          <div class="nota">
+            Lo que cambias en este panel se guarda <strong>solo en este navegador</strong>.
+            Para que todos vean los cambios (y para que funcionen las licencias nuevas), descarga el archivo
+            <code>data.js</code> y reemplaza con él el archivo <code>js/data.js</code> del proyecto.
+          </div>
+
+          <div class="bloques">
+            <div class="bloque">
+              <h2>Publicar cambios</h2>
+              <p>Genera un nuevo <code>data.js</code> con todos los salones, videos, licencias y créditos actuales.</p>
+              <button class="boton boton-primario" id="btn-datajs" type="button">Descargar data.js</button>
+            </div>
+
+            <div class="bloque">
+              <h2>Copias y cambios de salones</h2>
+              <p>Guarda todo en un archivo <code>.json</code>, recupera una copia o importa el archivo de cambios que te envió un salón.</p>
+              <div class="botones">
+                <button class="boton" id="btn-exportar" type="button">Exportar copia</button>
+                <label class="boton">Importar archivo
+                  <input type="file" id="input-importar" accept=".json,application/json" hidden>
+                </label>
+              </div>
+            </div>
+
+            <div class="bloque bloque-peligro">
+              <h2>Restablecer</h2>
+              <p>Borra los cambios guardados en este navegador y vuelve a los datos de <code>js/data.js</code>.</p>
+              <button class="boton boton-peligro" id="btn-restablecer" type="button">Restablecer datos</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Enviar cambios (solo con licencia) -->
+        <section class="seccion-admin" id="sec-enviar" hidden>
+          <h1>Enviar cambios</h1>
+          <div class="nota">
+            Lo que agregas o editas se guarda en este navegador. Para que aparezca en el sitio, descarga tus cambios y
+            entrégale el archivo al administrador (por correo, USB o Classroom); él lo importa en su panel.
+            Si subiste videos como archivo, entrégale también esos archivos.
+          </div>
+          <div class="bloques">
+            <div class="bloque">
+              <h2>Descargar mis cambios</h2>
+              <p id="estado-borrador"></p>
+              <button class="boton boton-primario" id="btn-enviar-cambios" type="button">Descargar cambios</button>
+            </div>
+            <div class="bloque bloque-peligro">
+              <h2>Descartar</h2>
+              <p>Borra los cambios que no has enviado y vuelve a los cortometrajes publicados.</p>
+              <button class="boton boton-peligro" id="btn-descartar" type="button">Descartar mis cambios</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== Ventana para agregar o editar un video ===== -->
+  <dialog id="dlg-video" aria-labelledby="dlg-video-titulo">
+    <form class="dialogo-form" id="form-video">
+      <h2 id="dlg-video-titulo">Agregar video</h2>
+      <input type="hidden" id="video-id">
+      <input type="hidden" id="video-grupo-original">
+
+      <label>Salón <select class="campo" id="video-salon" required></select></label>
+      <label>Título del corto <input class="campo" id="video-titulo" required maxlength="120" placeholder="Ej. La última clase"></label>
+      <label>Descripción <span class="ayuda">De qué trata el corto (hasta 500 letras)</span>
+        <textarea class="campo" id="video-descripcion" rows="4" maxlength="500" placeholder="Cuenta de qué trata tu corto…"></textarea></label>
+      <label>Autores <span class="ayuda">Un nombre por línea</span>
+        <textarea class="campo" id="video-integrantes" rows="5"></textarea>
+      </label>
+
+      <label>Video
+        <span class="ayuda">Enlace de YouTube, enlace a un archivo .mp4 o la ruta del archivo (ej. videos/equipo1.mp4)</span>
+        <input class="campo" id="video-fuente" placeholder="https://www.youtube.com/watch?v=...">
+      </label>
+      <div class="botones">
+        <label class="boton boton-chico">Elegir archivo de la computadora
+          <input type="file" id="video-archivo" accept="video/*" hidden>
+        </label>
+        <button class="boton boton-chico" id="btn-vista" type="button">Vista previa</button>
+      </div>
+      <p class="ayuda" id="video-archivo-ayuda" hidden></p>
+      <div id="video-vista"></div>
+
+      <label>Portada (opcional) <span class="ayuda">Imagen que se ve antes de reproducir el video</span>
+        <input class="campo" id="video-portada" placeholder="img/portada.jpg">
+      </label>
+
+      <div class="dialogo-botones">
+        <button class="boton" type="button" data-cerrar>Cancelar</button>
+        <button class="boton boton-primario" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Ventana para editar un salón ===== -->
+  <dialog id="dlg-salon" aria-labelledby="dlg-salon-titulo">
+    <form class="dialogo-form" id="form-salon">
+      <h2 id="dlg-salon-titulo">Editar salón</h2>
+      <input type="hidden" id="salon-id">
+      <div class="fila-2">
+        <label>Grado
+          <select class="campo" id="salon-grado">
+            <option value="1">1° (Primero)</option>
+            <option value="2">2° (Segundo)</option>
+            <option value="3">3° (Tercero)</option>
+            <option value="4">4° (Cuarto)</option>
+            <option value="5">5° (Quinto)</option>
+            <option value="6">6° (Sexto)</option>
+          </select>
+        </label>
+        <label>Especialidad
+          <input class="campo" id="salon-especialidad" list="lista-especialidades" required maxlength="40">
+          <datalist id="lista-especialidades"></datalist>
+        </label>
+      </div>
+      <label>Descripción <textarea class="campo" id="salon-descripcion" rows="3" maxlength="300"></textarea></label>
+      <label class="color">Color del salón <input type="color" id="salon-color"></label>
+      <div class="dialogo-botones">
+        <button class="boton" type="button" data-cerrar>Cancelar</button>
+        <button class="boton boton-primario" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Ventana para generar licencias ===== -->
+  <dialog id="dlg-licencia" aria-labelledby="dlg-licencia-titulo">
+    <form class="dialogo-form" id="form-licencia">
+      <h2 id="dlg-licencia-titulo">Generar licencias</h2>
+
+      <label>Para <select class="campo" id="lic-alcance"></select></label>
+
+      <div class="fila-2">
+        <label>Nombre o nota <span class="ayuda">Opcional. Ej. Jefe de grupo</span>
+          <input class="campo" id="lic-nombre" maxlength="60">
+        </label>
+        <label>Vence <span class="ayuda">Opcional</span>
+          <input class="campo" id="lic-vence" type="date">
+        </label>
+      </div>
+
+      <label>Cantidad <span class="ayuda">Cuántas licencias iguales generar (1 a 50)</span>
+        <input class="campo" id="lic-cantidad" type="number" min="1" max="50" value="1">
+      </label>
+
+      <div class="dialogo-botones">
+        <button class="boton" type="button" data-cerrar>Cancelar</button>
+        <button class="boton boton-primario" type="submit">Generar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Códigos recién generados ===== -->
+  <dialog id="dlg-codigos" aria-labelledby="dlg-codigos-titulo">
+    <div class="dialogo-form">
+      <h2 id="dlg-codigos-titulo">Licencias generadas</h2>
+      <div class="nota">
+        Copia o descarga los códigos <strong>ahora</strong>. Por seguridad no se guardan y no se pueden volver a ver.
+        Si se pierde uno, desactívalo y genera otro.
+      </div>
+      <ul class="lista-codigos" id="lista-codigos"></ul>
+      <div class="dialogo-botones">
+        <button class="boton" id="btn-copiar-codigos" type="button">Copiar</button>
+        <button class="boton" id="btn-descargar-codigos" type="button">Descargar .txt</button>
+        <button class="boton boton-primario" type="button" data-cerrar>Listo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/almacen.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

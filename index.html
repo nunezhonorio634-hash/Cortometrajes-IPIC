@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Repositorio con los videos de los proyectos de cada salón.">
+  <title>Cortometrajes IPIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // Aplica el modo claro u oscuro guardado antes de mostrar la página
+    try {
+      document.documentElement.dataset.theme = (localStorage.getItem("tema") || "").replace(/"/g, "") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch (e) {}
+  </script>
+</head>
+<body data-pagina="inicio">
+
+  <!-- Barra de navegación (la llena js/main.js) -->
+  <header id="navbar"></header>
+
+  <main>
+    <!-- Título y descripción -->
+    <section class="portada">
+      <div class="contenedor">
+        <p class="sobretitulo" id="portada-escuela"></p>
+        <h1 id="portada-titulo">Cortometrajes IPIC</h1>
+        <p class="intro" id="portada-descripcion"></p>
+      </div>
+    </section>
+
+
+    <!-- Salones: un cuadro por salón -->
+    <section class="seccion" id="salones">
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <h2>Salones</h2>
+          <span class="ayuda">Elige el grado para ver sus cortometrajes</span>
+        </div>
+        <div class="paneles-esp" id="cuadros-salones"></div>
+      </div>
+    </section>
+
+    <!-- Seguir viendo: historial de este navegador (solo aparece si hay alguno) -->
+    <section class="seccion" id="seccion-historial" hidden>
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <h2>Seguir viendo</h2>
+          <button class="boton boton-chico" id="btn-borrar-historial" type="button">Borrar historial</button>
+        </div>
+        <div class="minis" id="lista-historial"></div>
+      </div>
+    </section>
+
+    <!-- Carrusel con videos aleatorios -->
+    <section class="seccion" id="destacados">
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <h2>Videos al azar</h2>
+          <button class="boton" id="btn-mezclar" type="button">Mostrar otros</button>
+        </div>
+
+        <div class="carrusel" id="carrusel" tabindex="0" aria-roledescription="carrusel" aria-label="Videos al azar">
+          <div class="carrusel-pista" id="carrusel-pista"></div>
+          <div class="progreso" id="carrusel-progreso"></div>
+        </div>
+
+        <div class="carrusel-controles">
+          <button class="boton" id="carrusel-prev" type="button">← Anterior</button>
+          <div class="numeros" id="carrusel-numeros"></div>
+          <button class="boton" id="carrusel-next" type="button">Siguiente →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Videos guardados (solo aparece si hay alguno) -->
+    <section class="seccion" id="seccion-guardados" hidden>
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <h2>Mis videos guardados</h2>
+          <span class="ayuda">Se guardan en este navegador</span>
+        </div>
+        <div class="rejilla" id="lista-guardados"></div>
+      </div>
+    </section>
+
+    <!-- Buscador -->
+    <section class="seccion" id="buscar">
+      <div class="contenedor">
+        <div class="titulo-seccion"><h2>Buscar</h2></div>
+        <div class="herramientas">
+          <input type="search" id="buscador-global" aria-label="Buscar videos" placeholder="Ej. calculadora, oficio, Ana López" autocomplete="off">
+        </div>
+        <p class="ayuda" id="conteo-busqueda"></p>
+        <div class="rejilla" id="resultados" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- Cifras del repositorio -->
+    <section class="seccion seccion-cifras">
+      <div class="contenedor">
+        <div class="titulo-seccion"><h2>En números</h2></div>
+        <dl class="ficha" id="ficha"></dl>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página con créditos (lo llena js/main.js) -->
+  <footer id="footer"></footer>
+
+  <button class="boton-arriba" id="btn-arriba" type="button">↑ Arriba</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/almacen.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

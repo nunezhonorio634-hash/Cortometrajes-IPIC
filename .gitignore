@@ -1,0 +1,5 @@
+# Archivos del sistema y de editores
+.DS_Store
+Thumbs.db
+.claude/
+.vscode/

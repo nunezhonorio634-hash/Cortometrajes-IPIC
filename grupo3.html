@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salón | Cortometrajes IPIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try {
+      document.documentElement.dataset.theme = (localStorage.getItem("tema") || "").replace(/"/g, "") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch (e) {}
+  </script>
+</head>
+<!-- data-grupo dice qué salón de js/data.js se muestra en esta página -->
+<body data-pagina="grupo" data-grupo="3">
+
+  <!-- Barra de navegación -->
+  <header id="navbar"></header>
+
+  <main>
+    <!-- Título del salón con su especialidad -->
+    <section class="cabecera-salon" id="cabecera-salon"></section>
+
+    <!-- Cortometraje de cada equipo con título, descripción e integrantes -->
+    <section class="seccion">
+      <div class="contenedor">
+        <div class="titulo-seccion">
+          <h2>Cortometrajes</h2>
+          <span class="ayuda" id="conteo"></span>
+        </div>
+        <div class="herramientas">
+          <input type="search" id="buscador-salon" aria-label="Buscar en este salón" placeholder="Buscar por título o integrante" autocomplete="off">
+          <select id="orden" aria-label="Ordenar">
+            <option value="equipo">Por número de equipo</option>
+            <option value="az">Título A-Z</option>
+            <option value="za">Título Z-A</option>
+            <option value="guardados">Guardados primero</option>
+          </select>
+        </div>
+        <div class="lista-equipos" id="equipos-salon"></div>
+        <div class="titulo-seccion otros-titulo"><h2>Todos los salones</h2></div>
+        <nav class="paneles-esp" id="otros-salones" aria-label="Todos los salones"></nav>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página con créditos -->
+  <footer id="footer"></footer>
+
+  <button class="boton-arriba" id="btn-arriba" type="button">↑ Arriba</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/almacen.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corto | Cortometrajes IPIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try {
+      document.documentElement.dataset.theme = (localStorage.getItem("tema") || "").replace(/"/g, "") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch (e) {}
+  </script>
+</head>
+<!-- data-grupo dice qué salón de js/data.js se muestra en esta página -->
+<!-- "Ver todos": cortometrajes de todos los salones de una especialidad (especialidad.html?e=Nombre) -->
+<!-- Página de un corto: video.html?v=ID (el id está en js/data.js, ej. g1e1) -->
+<body data-pagina="video">
+
+  <!-- Barra de navegación -->
+  <header id="navbar"></header>
+
+  <!-- Video, autores, me gusta, comentarios y siguientes (lo llena js/main.js) -->
+  <main class="contenedor pagina-video" id="pagina-video"></main>
+
+  <!-- Pie de página con créditos -->
+  <footer id="footer"></footer>
+
+  <button class="boton-arriba" id="btn-arriba" type="button">↑ Arriba</button>
+
+  <script src="js/data.js"></script>
+  <script src="js/almacen.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
