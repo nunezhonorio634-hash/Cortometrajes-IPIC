@@ -369,3 +369,76 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 
 .cambiar-acceso { color: var(--tinta-2); font-size: 0.9rem; text-align: center; }
 .cambiar-acceso a { font-weight: 600; }
+
+/* ---------- Miniatura y cifras en la tabla de videos ---------- */
+.mini-panel {
+  position: relative;
+  display: block;
+  width: 128px;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 4px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: #0d0f12;
+  cursor: pointer;
+}
+
+.mini-panel img,
+.mini-panel video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.mini-panel .mini-vacia { display: grid; place-items: center; height: 100%; color: #8a8f98; font-size: 0.75rem; }
+
+.mini-panel .mini-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 1.3rem;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.mini-panel:hover .mini-play,
+.mini-panel:focus-visible .mini-play { opacity: 1; }
+
+.enlace-titulo {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.enlace-titulo:hover { text-decoration: underline; }
+.cifra-celda { font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- Ventana "ver video" ---------- */
+dialog.dialogo-ancho { width: min(860px, 100% - 32px); }
+#ver-video .marco-video { border-radius: 8px; overflow: hidden; }
+
+.ver-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ver-cifras .cifra { padding: 10px 14px; }
+.ver-cifras .cifra strong { font-size: 1.8rem; }
+
+.ver-subtitulo { margin-top: 4px; font-size: 1.15rem; text-transform: uppercase; }
+
+.ver-comentarios {
+  display: grid;
+  gap: 4px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--linea);
+}
+
+.ver-comentario { padding: 8px 0; border-top: 1px solid var(--linea); }
+.ver-comentarios > .ver-comentario:first-child { border-top: 0; }
+.ver-texto { white-space: pre-line; overflow-wrap: anywhere; }
+.ver-respuestas { margin: 6px 0 0 18px; padding-left: 12px; border-left: 3px solid var(--linea); }
+.ver-respuestas .ver-comentario { padding: 6px 0; }

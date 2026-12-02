@@ -276,11 +276,19 @@
           const datosFila = `data-grupo="${g.id}" data-id="${esc(e.id)}"`;
           return `
             <tr>
+              <td>
+                <button class="mini-panel" type="button" data-accion="ver" ${datosFila} title="Ver el video" aria-label="Ver ${esc(e.titulo)}">
+                  ${Almacen.htmlMiniatura(e.video)}<span class="mini-play" aria-hidden="true">▶</span>
+                </button>
+                <span class="tipo ${tipo === "Sin video" ? "tipo-falta" : ""}">${tipo}</span>
+              </td>
               <td style="white-space:nowrap"><span class="muestra" style="background:${esc(g.color)}"></span>${esc(Almacen.nombreCorto(g))}</td>
               <td>${n}</td>
-              <td><strong>${esc(e.titulo)}</strong></td>
+              <td><button class="enlace-titulo" type="button" data-accion="ver" ${datosFila}>${esc(e.titulo)}</button></td>
               <td>${e.integrantes.length}</td>
-              <td><span class="tipo ${tipo === "Sin video" ? "tipo-falta" : ""}">${tipo}</span></td>
+              <td class="cifra-celda">${Social.compacto(Social.vistas(e.id))}</td>
+              <td class="cifra-celda">${Social.compacto(Social.totalLikes(e.id))}</td>
+              <td class="cifra-celda">${Social.compacto(Social.totalComentarios(e.id))}</td>
               <td>
                 <div class="acciones">
                   <button class="boton boton-chico" type="button" data-accion="editar" ${datosFila}>Editar</button>
@@ -291,8 +299,76 @@
               </td>
             </tr>`;
         }).join("")
-      : `<tr><td colspan="6" class="ayuda">No hay videos con ese filtro.</td></tr>`;
+      : `<tr><td colspan="9" class="ayuda">No hay videos con ese filtro.</td></tr>`;
   }
+
+  /* ---------- Ver un video: reproductor, me gusta y comentarios ---------- */
+  let viendo = null; // { grupo, equipo }
+
+  function pintarVer() {
+    if (!viendo) return;
+    const { grupo: g, equipo: e } = viendo;
+    const id = e.id;
+    const plural = (n, uno, varios) => `${Social.compacto(n)} ${n === 1 ? uno : varios}`;
+
+    $("#ver-cifras").innerHTML = [
+      ["Vistas", Social.vistas(id)],
+      ["Me gusta", Social.totalLikes(id)],
+      ["Comentarios", Social.totalComentarios(id)],
+    ].map(([texto, n]) => `<div class="cifra"><strong>${Social.compacto(n)}</strong><span>${texto}</span></div>`).join("");
+
+    $("#ver-n-comentarios").textContent = plural(Social.totalComentarios(id), "comentario", "comentarios");
+
+    // Comentarios con sus respuestas (más gustados primero)
+    const ordenar = (lista) => [...lista].sort((a, b) => (b.likes || 0) - (a.likes || 0) || new Date(b.fecha) - new Date(a.fecha));
+    const htmlComentario = (c) => `
+      <div class="ver-comentario">
+        <p><strong>${esc(c.autor)}</strong> <span class="ayuda">${Social.haceCuanto(c.fecha)}${c.editado ? " (editado)" : ""} · 👍 ${c.likes || 0}</span></p>
+        <p class="ver-texto">${esc(c.texto)}</p>
+        ${(c.respuestas || []).length ? `<div class="ver-respuestas">${ordenar(c.respuestas).map(htmlComentario).join("")}</div>` : ""}
+      </div>`;
+    const comentarios = Social.comentarios(id);
+    $("#ver-comentarios").innerHTML = comentarios.length
+      ? ordenar(comentarios).map(htmlComentario).join("")
+      : '<p class="ayuda">Este corto todavía no tiene comentarios.</p>';
+
+    const modoSocial = Social.modo();
+    $("#ver-modo").textContent =
+      modoSocial === "local" ? "Sin Firebase: las vistas, me gusta y comentarios son solo los de este navegador."
+      : modoSocial === "error" ? "No se pudo conectar con Firebase."
+      : modoSocial === "conectando" ? "Conectando con Firebase…" : "";
+    $("#ver-modo").hidden = !$("#ver-modo").textContent;
+  }
+
+  function abrirVer(grupo, equipo) {
+    viendo = { grupo, equipo };
+    $("#ver-salon").textContent = `${Almacen.nombreLargo(grupo)} · Equipo ${grupo.equipos.indexOf(equipo) + 1}`;
+    $("#ver-titulo").textContent = equipo.titulo;
+    $("#ver-video").innerHTML = Almacen.htmlVideo(equipo.video, equipo.titulo);
+    $("#ver-autores").textContent = equipo.integrantes.length ? "Autores: " + equipo.integrantes.join(", ") : "Sin autores registrados.";
+    $("#ver-abrir").href = "video.html?v=" + encodeURIComponent(equipo.id);
+    pintarVer();
+    $("#dlg-ver").showModal();
+  }
+
+  // Al cerrar se detiene el video
+  $("#dlg-ver").addEventListener("close", () => {
+    viendo = null;
+    $("#ver-video").innerHTML = "";
+  });
+
+  $("#ver-editar").addEventListener("click", () => {
+    if (!viendo) return;
+    const { grupo, equipo } = viendo;
+    $("#dlg-ver").close();
+    abrirVideo(grupo, equipo);
+  });
+
+  // Cuando llegan me gusta o comentarios nuevos se actualizan la tabla y la ventana
+  document.addEventListener("social", () => {
+    if (!$("#sec-videos").hidden) pintarVideos();
+    pintarVer();
+  });
 
   $("#filtro-salon").addEventListener("change", pintarVideos);
   $("#filtro-texto").addEventListener("input", pintarVideos);
@@ -328,6 +404,9 @@
 
     const i = grupo.equipos.findIndex((e) => e.id === boton.dataset.id);
     switch (accion) {
+      case "ver":
+        if (i >= 0) abrirVer(grupo, grupo.equipos[i]);
+        break;
       case "editar":
         if (i >= 0) abrirVideo(grupo, grupo.equipos[i]);
         break;

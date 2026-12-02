@@ -108,7 +108,7 @@
           <div class="tabla-contenedor">
             <table>
               <thead>
-                <tr><th>Salón</th><th>Equipo</th><th>Título</th><th>Autores</th><th>Video</th><th>Acciones</th></tr>
+                <tr><th>Video</th><th>Salón</th><th>Equipo</th><th>Título</th><th>Autores</th><th title="Vistas">Vistas</th><th title="Me gusta">👍</th><th title="Comentarios">💬</th><th>Acciones</th></tr>
               </thead>
               <tbody id="tabla-videos"></tbody>
             </table>
@@ -263,6 +263,26 @@
   </div>
 
   <!-- ===== Ventana para agregar o editar un video ===== -->
+  <!-- ===== Ventana para ver un video con sus me gusta y comentarios ===== -->
+  <dialog id="dlg-ver" class="dialogo-ancho" aria-labelledby="ver-titulo">
+    <div class="dialogo-form">
+      <p class="ayuda" id="ver-salon"></p>
+      <h2 id="ver-titulo"></h2>
+      <div id="ver-video"></div>
+      <div class="ver-cifras" id="ver-cifras"></div>
+      <p class="ayuda" id="ver-autores"></p>
+      <h3 class="ver-subtitulo" id="ver-n-comentarios"></h3>
+      <div class="ver-comentarios" id="ver-comentarios"></div>
+      <p class="ayuda" id="ver-modo"></p>
+      <div class="dialogo-botones">
+        <a class="boton" id="ver-abrir" target="_blank">Abrir en el sitio ↗</a>
+        <button class="boton" type="button" id="ver-editar">Editar</button>
+        <button class="boton boton-primario" type="button" data-cerrar>Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===== Ventana para agregar o editar un video ===== -->
   <dialog id="dlg-video" aria-labelledby="dlg-video-titulo">
     <form class="dialogo-form" id="form-video">
       <h2 id="dlg-video-titulo">Agregar video</h2>
@@ -379,6 +399,8 @@
 
   <script src="js/data.js"></script>
   <script src="js/almacen.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/social.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

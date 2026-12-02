@@ -254,10 +254,21 @@ const Almacen = (function () {
     return `<div class="marco-video marco-vacio"><span>Video pendiente</span></div>`;
   }
 
+  // Imagen chica del video: portada, imagen de YouTube o el segundo 1 del .mp4
+  function htmlMiniatura(v) {
+    if (v && v.poster) return `<img src="${escapar(v.poster)}" alt="" loading="lazy">`;
+    if (v && v.youtube) return `<img src="https://i.ytimg.com/vi/${escapar(v.youtube)}/mqdefault.jpg" alt="" loading="lazy">`;
+    if (v && v.src) {
+      const src = v.src.startsWith("blob:") || v.src.includes("#") ? v.src : v.src + "#t=1";
+      return `<video preload="metadata" muted playsinline tabindex="-1" aria-hidden="true" src="${escapar(src)}"></video>`;
+    }
+    return `<span class="mini-vacia">Video pendiente</span>`;
+  }
+
   return {
     cargar, guardar, restablecer, hayCambios, normalizar, normalizarEquipo, nuevoId,
     escapar, sinAcentos, ordinal, nombreCorto, nombreLargo, huella, sha256,
     crearLicencia, buscarLicencia, licenciaVencida, licenciaVigente, licenciaCubre, textoAlcance,
-    idYoutube, videoDesdeTexto, textoDesdeVideo, tieneVideo, tipoVideo, htmlVideo,
+    idYoutube, videoDesdeTexto, textoDesdeVideo, tieneVideo, tipoVideo, htmlVideo, htmlMiniatura,
   };
 })();

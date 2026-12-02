@@ -216,16 +216,7 @@
     $$("[data-stats]").forEach((el) => (el.textContent = textoStats(el.dataset.stats)));
   });
 
-  function miniatura(e) {
-    const v = e.video || {};
-    if (v.poster) return `<img src="${esc(v.poster)}" alt="" loading="lazy">`;
-    if (v.youtube) return `<img src="https://i.ytimg.com/vi/${esc(v.youtube)}/mqdefault.jpg" alt="" loading="lazy">`;
-    if (v.src) {
-      const src = v.src.startsWith("blob:") || v.src.includes("#") ? v.src : v.src + "#t=1";
-      return `<video preload="metadata" muted playsinline tabindex="-1" aria-hidden="true" src="${esc(src)}"></video>`;
-    }
-    return `<span class="mini-vacia">Video pendiente</span>`;
-  }
+  const miniatura = (e) => Almacen.htmlMiniatura(e.video);
 
   // Tarjeta chica: miniatura + título (para "Siguientes" e historial)
   function miniTarjeta(e, { fila = false } = {}) {
