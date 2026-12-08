@@ -17,6 +17,19 @@
   const contarAlumnos = (lista) => lista.reduce((suma, e) => suma + e.integrantes.length, 0);
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
+  // Quien desactivó las animaciones en su sistema no ve movimientos
+  const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Texto blanco u oscuro encima del color de un salón, el que se lea mejor
+  function colorTexto(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return "#fff";
+    const n = parseInt(m[1], 16);
+    const canal = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const luz = 0.2126 * canal(n >> 16) + 0.7152 * canal((n >> 8) & 255) + 0.0722 * canal(n & 255);
+    return 1.05 / (luz + 0.05) >= (luz + 0.05) / 0.0622 ? "#fff" : "#1d1d1f";
+  }
+
   // Salones ordenados por especialidad y luego por grado (1°, 2°, 3°)
   const ordenarSalones = () =>
     [...grupos].sort((a, b) => carreras.indexOf(a.especialidad) - carreras.indexOf(b.especialidad) || a.grado - b.grado);
@@ -31,9 +44,11 @@
     return carreras
       .map((esp) => {
         const salones = ordenarSalones().filter((g) => g.especialidad === esp);
-        const color = salones[0] ? salones[0].color : "#555";
+        const color = salones[0] ? salones[0].color : "#6e6e73";
+        const sobre = colorTexto(color);
+        const clases = `panel-esp${esp === especialidad ? " actual" : ""}${sobre === "#fff" ? "" : " panel-claro"}`;
         return `
-        <section class="panel-esp${esp === especialidad ? " actual" : ""}" style="--color:${esc(color)}">
+        <section class="${clases}" style="--color:${esc(color)};--sobre:${sobre}">
           <header class="panel-esp-cabeza">
             <h3>${esc(esp)}</h3>
             <a href="${urlEspecialidad(esp)}">Ver todos</a>
@@ -78,44 +93,55 @@
 
 
   /* ---------- Menú ---------- */
+  const ICONO_LUNA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 14.6A8.4 8.4 0 0 1 9.4 3.6a8.4 8.4 0 1 0 11 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+  const ICONO_SOL = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.6v2.2M12 19.2v2.2M21.4 12h-2.2M4.8 12H2.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6M18.7 18.7l-1.6-1.6M6.9 6.9 5.3 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+
   function pintarMenu() {
     const pagina = document.body.dataset.pagina;
+    const barra = $("#navbar");
 
-    $("#navbar").innerHTML = `
+    barra.innerHTML = `
       <nav class="barra contenedor" aria-label="Principal">
         <a class="marca" href="index.html">
           <span class="marca-logo" aria-hidden="true"></span>
           <span><strong>${esc(sitio.nombre)}</strong><small>${esc(sitio.escuela)}</small></span>
         </a>
-        <button class="boton-menu" type="button" aria-expanded="false" aria-controls="enlaces">Menú</button>
+        <button class="boton-menu" type="button" aria-expanded="false" aria-controls="enlaces" aria-label="Abrir menú"><span></span><span></span></button>
         <ul class="enlaces" id="enlaces">
           <li><a href="index.html"${pagina === "inicio" ? ' aria-current="page"' : ""}>Inicio</a></li>
           <li><a href="index.html#salones"${pagina === "grupo" || pagina === "especialidad" ? ' aria-current="page"' : ""}>Salones</a></li>
-          <li><a href="admin.html?subir">Subir corto</a></li>
           <li><a class="enlace-admin" href="admin.html">Administrador</a></li>
+          <li><a class="enlace-subir" href="admin.html?subir">Subir corto</a></li>
           <li><button class="boton-tema" type="button"></button></li>
         </ul>
       </nav>`;
 
-    // Botón "Menú" en celulares
+    // Botón de menú en celulares: abre una hoja con los enlaces
     const botonMenu = $(".boton-menu");
-    botonMenu.addEventListener("click", () => {
-      const abierto = $("#enlaces").classList.toggle("abierto");
-      botonMenu.setAttribute("aria-expanded", abierto);
-      botonMenu.textContent = abierto ? "Cerrar" : "Menú";
+    const menu = $("#enlaces");
+    const abrirMenu = (abierto) => {
+      menu.classList.toggle("abierto", abierto);
+      botonMenu.setAttribute("aria-expanded", String(abierto));
+      botonMenu.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+      document.documentElement.classList.toggle("menu-abierto", abierto);
+    };
+    botonMenu.addEventListener("click", () => abrirMenu(!menu.classList.contains("abierto")));
+
+    // Al tocar un enlace o presionar Esc se cierra el menú del celular
+    menu.addEventListener("click", (ev) => { if (ev.target.closest("a")) abrirMenu(false); });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || !menu.classList.contains("abierto")) return;
+      abrirMenu(false);
+      botonMenu.focus();
     });
 
-    // Al tocar un enlace se cierra el menú del celular
-    $("#enlaces").addEventListener("click", (ev) => {
-      if (!ev.target.closest("a")) return;
-      $("#enlaces").classList.remove("abierto");
-      botonMenu.setAttribute("aria-expanded", "false");
-      botonMenu.textContent = "Menú";
-    });
-
-    // Modo claro / oscuro
+    // Modo claro / oscuro (ícono de luna o sol)
     const botonTema = $(".boton-tema");
-    const textoTema = () => (botonTema.textContent = document.documentElement.dataset.theme === "dark" ? "Modo claro" : "Modo oscuro");
+    const textoTema = () => {
+      const oscuro = document.documentElement.dataset.theme === "dark";
+      botonTema.innerHTML = `${oscuro ? ICONO_SOL : ICONO_LUNA}<span>${oscuro ? "Modo claro" : "Modo oscuro"}</span>`;
+      botonTema.title = oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
+    };
     botonTema.addEventListener("click", () => {
       const tema = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = tema;
@@ -123,6 +149,11 @@
       textoTema();
     });
     textoTema();
+
+    // Línea fina debajo de la barra cuando ya se bajó un poco
+    const marcar = () => barra.classList.toggle("desplazado", window.scrollY > 4);
+    window.addEventListener("scroll", marcar, { passive: true });
+    marcar();
   }
 
   /* ---------- Pie de página con créditos ---------- */
@@ -184,9 +215,11 @@
     document.dispatchEvent(new Event("guardados"));
   });
 
-  // Solo un video suena a la vez
+  // Solo un video suena a la vez (la vista previa de la portada no tiene sonido y no cuenta)
+  const esVistaPrevia = (v) => Boolean(v.closest(".portada-pantalla"));
   document.addEventListener("play", (ev) => {
-    $$("video").forEach((v) => { if (v !== ev.target) v.pause(); });
+    if (esVistaPrevia(ev.target)) return;
+    $$("video").forEach((v) => { if (v !== ev.target && !esVistaPrevia(v)) v.pause(); });
   }, true);
 
 
@@ -293,7 +326,7 @@
             </div>
           </div>
         </article>`).join("");
-      numeros.innerHTML = diapositivas.map((_, i) => `<button type="button" aria-label="Video ${i + 1}">${i + 1}</button>`).join("");
+      numeros.innerHTML = diapositivas.map((_, i) => `<button type="button" aria-label="Video ${i + 1} de ${diapositivas.length}"></button>`).join("");
       $$("button", numeros).forEach((b, i) => b.addEventListener("click", () => ir(i)));
       ir(0);
     }
@@ -301,22 +334,29 @@
     function ir(i) {
       actual = (i + diapositivas.length) % diapositivas.length;
       pista.style.transform = `translateX(-${actual * 100}%)`;
-      $$("button", numeros).forEach((b, j) => b.classList.toggle("activo", j === actual));
+      $$("button", numeros).forEach((b, j) => {
+        b.classList.toggle("activo", j === actual);
+        b.setAttribute("aria-current", String(j === actual));
+      });
       $$(".diapositiva", pista).forEach((d, j) => (d.inert = j !== actual));
       $$("video", pista).forEach((v) => v.pause());
       reiniciar();
     }
 
+    // El tiempo de cada video se ve llenándose dentro del punto activo
     function detener() {
       clearTimeout(temporizador);
       barra.classList.remove("corriendo");
+      numeros.classList.remove("corriendo");
     }
 
     function reiniciar() {
       detener();
-      void barra.offsetWidth; // para que la animación de la barra empiece de nuevo
+      void numeros.offsetWidth; // para que la animación empiece de nuevo
       barra.style.setProperty("--duracion", DURACION + "ms");
+      numeros.style.setProperty("--duracion", DURACION + "ms");
       barra.classList.add("corriendo");
+      numeros.classList.add("corriendo");
       temporizador = setTimeout(() => (seReproduce() ? detener() : ir(actual + 1)), DURACION);
     }
 
@@ -349,6 +389,133 @@
   }
 
 
+  /* ---------- Animaciones ---------- */
+
+  // Cuenta de 0 hasta el número (para "En números")
+  function contar(el, retraso = 0) {
+    const fin = Number(el.dataset.n) || 0;
+    if (reducido || !fin) { el.textContent = fin; return; }
+    const duracion = 1400;
+    setTimeout(() => {
+      const inicio = performance.now();
+      const paso = (ahora) => {
+        const k = Math.min(1, (ahora - inicio) / duracion);
+        el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 4)));
+        if (k < 1) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    }, retraso);
+  }
+
+  // Los elementos aparecen suavemente la primera vez que llegan a la pantalla.
+  // Lo que se vuelve a pintar después (búsquedas, comentarios) aparece sin animación.
+  function revelar(lista) {
+    const elementos = lista.filter(Boolean);
+    if (reducido || !("IntersectionObserver" in window) || !elementos.length) return;
+
+    const observador = new IntersectionObserver((entradas) => {
+      entradas
+        .filter((en) => en.isIntersecting)
+        .map((en) => en.target)
+        .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+        .forEach((el, i) => {
+          observador.unobserve(el);
+          const retraso = Math.min(i, 8) * 70;
+          el.style.setProperty("--retraso", retraso + "ms");
+          el.classList.add("visible");
+          $$("[data-n]", el).forEach((n) => contar(n, retraso + 150));
+          // al terminar se quitan las clases para que el hover responda sin retraso
+          setTimeout(() => {
+            el.classList.remove("revelar", "visible");
+            el.style.removeProperty("--retraso");
+          }, 1100 + retraso);
+        });
+    }, { rootMargin: "0px 0px -8% 0px" });
+
+    elementos.forEach((el) => {
+      el.classList.add("revelar");
+      $$("[data-n]", el).forEach((n) => (n.textContent = "0"));
+      observador.observe(el);
+    });
+  }
+
+  // Portada: un corto al azar se reproduce sin sonido en la "pantalla"
+  function iniciarPantalla() {
+    const escenario = $("#portada-escenario");
+    const pantalla = $("#portada-pantalla");
+    if (!pantalla) return;
+
+    const conVideo = equipos.filter((e) => Almacen.tieneVideo(e.video));
+    if (!conVideo.length) { escenario.hidden = true; return; }
+
+    // Se prefieren los .mp4 porque pueden reproducirse solos y en silencio
+    const archivos = conVideo.filter((e) => e.video.src);
+    const e = mezclar(archivos.length ? archivos : conVideo)[0];
+    const ahorroDatos = Boolean(navigator.connection && navigator.connection.saveData);
+
+    let medio;
+    if (e.video.src && !reducido && !ahorroDatos) {
+      const portada = e.video.poster ? ` poster="${esc(e.video.poster)}"` : "";
+      // empieza en el segundo 1 para no mostrar un cuadro negro mientras carga
+      const fuente = e.video.src.startsWith("blob:") || e.video.src.includes("#") ? e.video.src : e.video.src + "#t=1";
+      medio = `<video muted loop playsinline preload="metadata" tabindex="-1" aria-hidden="true"${portada} src="${esc(fuente)}"></video>`;
+    } else if (e.video.youtube && !e.video.poster) {
+      // imagen grande de YouTube; si no existe se usa la mediana
+      const id = esc(e.video.youtube);
+      const respaldo = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      medio = `<img src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" alt=""
+        onload="if (this.naturalWidth < 200) this.src = '${respaldo}'" onerror="this.onerror = null; this.src = '${respaldo}'">`;
+    } else {
+      medio = miniatura(e);
+    }
+
+    pantalla.href = urlVideo(e);
+    pantalla.style.setProperty("--color", e.grupo.color);
+    pantalla.innerHTML = `
+      <span class="pantalla-medio">${medio}</span>
+      <span class="pantalla-info">
+        <small>${esc(Almacen.nombreLargo(e.grupo))} · Equipo ${e.numero}</small>
+        <strong>${esc(e.titulo)}</strong>
+      </span>
+      <span class="pantalla-boton">Ver corto</span>`;
+
+    // Solo se reproduce mientras se ve en la pantalla
+    const video = $("video", pantalla);
+    if (!video) return;
+    video.addEventListener("error", () => (escenario.hidden = true));
+    if (!("IntersectionObserver" in window)) { video.play().catch(() => {}); return; }
+    new IntersectionObserver(([en]) => (en.isIntersecting ? video.play().catch(() => {}) : video.pause()), { threshold: 0.2 })
+      .observe(pantalla);
+  }
+
+  // Al bajar, el texto de la portada se aleja y la pantalla crece hasta su tamaño completo
+  function efectoPortada() {
+    const texto = $(".portada-texto");
+    const escenario = $("#portada-escenario");
+    const pantalla = $("#portada-pantalla");
+    if (reducido || !texto) return;
+
+    let pedido = false;
+    function actualizar() {
+      pedido = false;
+      const alto = window.innerHeight;
+      texto.style.setProperty("--t", Math.min(1, Math.max(0, window.scrollY / (alto * 0.7))).toFixed(3));
+      if (escenario.hidden) return;
+      const arriba = escenario.getBoundingClientRect().top;
+      pantalla.style.setProperty("--p", Math.min(1, Math.max(0, (alto - arriba) / (alto * 0.85))).toFixed(3));
+    }
+
+    window.addEventListener("scroll", () => {
+      if (pedido) return;
+      pedido = true;
+      requestAnimationFrame(actualizar);
+    }, { passive: true });
+    window.addEventListener("resize", actualizar, { passive: true });
+    actualizar();
+    setTimeout(actualizar, 1800); // cuando termina la entrada de la pantalla
+  }
+
+
   /* ---------- Inicio ---------- */
   function iniciarInicio() {
     $("#portada-escuela").textContent = sitio.escuela;
@@ -359,8 +526,10 @@
       ["Especialidades", carreras.length],
       ["Videos", equipos.length],
       ["Alumnos participantes", contarAlumnos(equipos)],
-    ].map(([texto, n]) => `<div><dt>${texto}</dt><dd>${n}</dd></div>`).join("");
+    ].map(([texto, n]) => `<div><dt>${texto}</dt><dd data-n="${n}">${n}</dd></div>`).join("");
 
+    iniciarPantalla();
+    efectoPortada();
     iniciarCarrusel();
 
     // Un cuadro por salón
@@ -410,6 +579,16 @@
     });
     pintarHistorial();
     document.addEventListener("social", pintarHistorial);
+
+    revelar([
+      ...$$(".seccion .titulo-seccion"),
+      ...$$("#cuadros-salones .panel-esp, #cuadros-salones .grado"),
+      ...$$("#lista-historial .mini"),
+      $("#carrusel"),
+      $(".carrusel-controles"),
+      $("#buscar .herramientas"),
+      ...$$("#ficha > div"),
+    ]);
   }
 
 
@@ -420,7 +599,7 @@
 
     if (!salon) {
       cabecera.innerHTML = `<div class="contenedor"><h1>Salón no encontrado</h1><p><a href="index.html">Volver al inicio</a></p></div>`;
-      cabecera.style.setProperty("--color", "#555");
+      cabecera.style.setProperty("--color", "#6e6e73");
       return;
     }
 
@@ -428,6 +607,7 @@
     document.title = `${Almacen.nombreLargo(salon)} | ${sitio.nombre}`;
 
     cabecera.style.setProperty("--color", salon.color);
+    cabecera.style.setProperty("--sobre", colorTexto(salon.color));
     cabecera.innerHTML = `
       <div class="contenedor">
         <nav class="migas" aria-label="Ruta"><a href="index.html">Inicio</a> / <a href="index.html#salones">Salones</a> / <a href="${urlEspecialidad(salon.especialidad)}">${esc(salon.especialidad)}</a> / ${salon.grado}°</nav>
@@ -464,6 +644,13 @@
     buscador.addEventListener("input", pintar);
     orden.addEventListener("change", pintar);
     pintar();
+
+    revelar([
+      ...$$(".titulo-seccion"),
+      $(".herramientas"),
+      ...$$("#equipos-salon .equipo"),
+      ...$$("#otros-salones .panel-esp, #otros-salones .grado"),
+    ]);
   }
 
 
@@ -476,7 +663,7 @@
 
     if (!salones.length) {
       cabecera.innerHTML = `<div class="contenedor"><h1>Especialidad no encontrada</h1><p><a href="index.html#salones">Ver los salones</a></p></div>`;
-      cabecera.style.setProperty("--color", "#555");
+      cabecera.style.setProperty("--color", "#6e6e73");
       $("#otros-salones").innerHTML = panelesEspecialidad();
       return;
     }
@@ -484,6 +671,7 @@
     const lista = equipos.filter((e) => e.grupo.especialidad === esp);
     document.title = `${esp} | ${sitio.nombre}`;
     cabecera.style.setProperty("--color", salones[0].color);
+    cabecera.style.setProperty("--sobre", colorTexto(salones[0].color));
     cabecera.innerHTML = `
       <div class="contenedor">
         <nav class="migas" aria-label="Ruta"><a href="index.html">Inicio</a> / <a href="index.html#salones">Salones</a> / ${esc(esp)}</nav>
@@ -510,6 +698,13 @@
       .join("");
 
     $("#otros-salones").innerHTML = panelesEspecialidad({ especialidad: esp });
+
+    revelar([
+      ...$$(".titulo-seccion"),
+      ...$$(".titulo-grado"),
+      ...$$("#equipos-especialidad .equipo"),
+      ...$$("#otros-salones .panel-esp, #otros-salones .grado"),
+    ]);
   }
 
   /* ---------- Aviso chiquito abajo de la pantalla ---------- */
@@ -562,6 +757,7 @@
     const salon = corto.grupo;
     document.title = `${corto.titulo} | ${sitio.nombre}`;
     contenedor.style.setProperty("--color", salon.color);
+    contenedor.style.setProperty("--sobre", colorTexto(salon.color));
 
     Social.sumarVista(corto.id);
 

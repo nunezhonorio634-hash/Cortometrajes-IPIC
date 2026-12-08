@@ -99,7 +99,7 @@ const Almacen = (function () {
       g.id = Number(g.id);
       g.grado = Number(g.grado) || 1;
       g.especialidad = g.especialidad || "Sin especialidad";
-      g.color = g.color || "#1d4e89";
+      g.color = g.color || "#0071e3";
       g.descripcion = g.descripcion || "";
       g.equipos = Array.isArray(g.equipos) ? g.equipos.filter((e) => e && typeof e === "object").map(normalizarEquipo) : [];
     });

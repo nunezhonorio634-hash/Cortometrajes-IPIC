@@ -545,7 +545,7 @@
     $("#salon-grado").value = g.grado;
     $("#salon-especialidad").value = g.especialidad;
     $("#salon-descripcion").value = g.descripcion;
-    $("#salon-color").value = /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : "#1d4e89";
+    $("#salon-color").value = /^#[0-9a-f]{6}$/i.test(g.color) ? g.color : "#0071e3";
     $("#lista-especialidades").innerHTML = [...new Set(datos.grupos.map((x) => x.especialidad))]
       .map((e) => `<option value="${esc(e)}">`).join("");
     $("#dlg-salon-titulo").textContent = `Editar ${Almacen.nombreLargo(g)}`;

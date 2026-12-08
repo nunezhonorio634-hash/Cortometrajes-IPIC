@@ -37,7 +37,7 @@ const DATOS_INICIALES = {
       id: 1,
       grado: 1,
       especialidad: "Programación",
-      color: "#1d4e89",
+      color: "#0071e3",
       descripcion: "Primeros pasos en la programación: páginas web con HTML y CSS y lógica básica con JavaScript.",
       equipos: [
         {
@@ -67,7 +67,7 @@ const DATOS_INICIALES = {
       id: 2,
       grado: 1,
       especialidad: "Ejecutivo",
-      color: "#8c2f39",
+      color: "#d6246e",
       descripcion: "Bases del trabajo de oficina: atención al público, redacción y presentación profesional.",
       equipos: [
         {
@@ -97,7 +97,7 @@ const DATOS_INICIALES = {
       id: 3,
       grado: 2,
       especialidad: "Programación",
-      color: "#1d4e89",
+      color: "#0071e3",
       descripcion: "Aplicaciones web más completas: formularios, arreglos, objetos y almacenamiento en el navegador.",
       equipos: [
         {
@@ -127,7 +127,7 @@ const DATOS_INICIALES = {
       id: 4,
       grado: 2,
       especialidad: "Ejecutivo",
-      color: "#8c2f39",
+      color: "#d6246e",
       descripcion: "Organización de la oficina: archivo, agenda y planeación de reuniones.",
       equipos: [
         {
@@ -157,7 +157,7 @@ const DATOS_INICIALES = {
       id: 5,
       grado: 3,
       especialidad: "Programación",
-      color: "#1d4e89",
+      color: "#0071e3",
       descripcion: "Proyectos finales: sistemas para negocios, consumo de APIs y videojuegos.",
       equipos: [
         {
@@ -187,7 +187,7 @@ const DATOS_INICIALES = {
       id: 6,
       grado: 3,
       especialidad: "Ejecutivo",
-      color: "#8c2f39",
+      color: "#d6246e",
       descripcion: "Práctica profesional: recepción, correspondencia comercial y preparación para el trabajo.",
       equipos: [
         {

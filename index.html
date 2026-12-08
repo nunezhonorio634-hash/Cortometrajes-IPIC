@@ -7,7 +7,7 @@
   <title>Cortometrajes IPIC</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <script>
     // Aplica el modo claro u oscuro guardado antes de mostrar la página
@@ -23,12 +23,19 @@
   <header id="navbar"></header>
 
   <main>
-    <!-- Título y descripción -->
+    <!-- Título, descripción y un corto al azar que se reproduce sin sonido -->
     <section class="portada">
-      <div class="contenedor">
+      <div class="contenedor portada-texto">
         <p class="sobretitulo" id="portada-escuela"></p>
         <h1 id="portada-titulo">Cortometrajes IPIC</h1>
         <p class="intro" id="portada-descripcion"></p>
+        <div class="portada-botones">
+          <a class="boton boton-primario" href="#salones">Ver salones</a>
+          <a class="enlace-flecha" href="admin.html?subir">Subir corto</a>
+        </div>
+      </div>
+      <div class="contenedor portada-escenario" id="portada-escenario">
+        <a class="portada-pantalla" id="portada-pantalla" href="#destacados"></a>
       </div>
     </section>
 
@@ -69,9 +76,13 @@
         </div>
 
         <div class="carrusel-controles">
-          <button class="boton" id="carrusel-prev" type="button">← Anterior</button>
+          <button class="boton boton-circulo" id="carrusel-prev" type="button" aria-label="Anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
           <div class="numeros" id="carrusel-numeros"></div>
-          <button class="boton" id="carrusel-next" type="button">Siguiente →</button>
+          <button class="boton boton-circulo" id="carrusel-next" type="button" aria-label="Siguiente">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
       </div>
     </section>
