@@ -216,12 +216,17 @@
          Solo se ven en esta computadora hasta que descargues el nuevo <code>data.js</code> en <a href="#respaldo">Publicar y respaldo</a>.`
       : `Se están usando los datos originales de <code>js/data.js</code>. Lo que cambies se guardará en este navegador.`;
 
+    const sumar = (equipos, f) => equipos.reduce((s, e) => s + f(e.id), 0);
+    const todos = lista.map((x) => x.e);
     const cifras = [
       [datos.grupos.length, "Salones", ""],
       [lista.length, "Videos", ""],
-      [contarAlumnos(lista.map((x) => x.e)), "Alumnos", ""],
+      [contarAlumnos(todos), "Alumnos", ""],
       [sinVideo.length, "Sin video", sinVideo.length ? "alerta" : ""],
       [activas, "Licencias activas", ""],
+      [Social.compacto(sumar(todos, Social.vistas)), "Vistas", ""],
+      [Social.compacto(sumar(todos, Social.totalLikes)), "Me gusta", ""],
+      [Social.compacto(sumar(todos, Social.totalComentarios)), "Comentarios", ""],
     ];
     $("#resumen-cifras").innerHTML = cifras
       .map(([n, texto, clase]) => `<div class="cifra ${clase}"><strong>${n}</strong><span>${texto}</span></div>`)
@@ -244,9 +249,38 @@
         <td><span class="muestra" style="background:${esc(g.color)}"></span>${esc(Almacen.nombreLargo(g))}</td>
         <td>${g.equipos.length}</td>
         <td>${contarAlumnos(g.equipos)}</td>
+        <td class="cifra-celda">${Social.compacto(sumar(g.equipos, Social.vistas))}</td>
+        <td class="cifra-celda">${Social.compacto(sumar(g.equipos, Social.totalLikes))}</td>
+        <td class="cifra-celda">${Social.compacto(sumar(g.equipos, Social.totalComentarios))}</td>
         <td><a href="grupo${g.id}.html" target="_blank">grupo${g.id}.html ↗</a></td>
       </tr>`).join("");
+
+    pintarGaleriaResumen();
   }
+
+  // Tarjetas con la imagen de cada video y sus cifras; al tocarlas se abre la ventana "ver"
+  function pintarGaleriaResumen() {
+    const orden = $("#orden-resumen").value;
+    const lista = todosLosEquipos();
+    const cifra = { likes: Social.totalLikes, comentarios: Social.totalComentarios, vistas: Social.vistas }[orden];
+    if (cifra) lista.sort((a, b) => cifra(b.e.id) - cifra(a.e.id));
+
+    $("#galeria-resumen").innerHTML = lista.length
+      ? lista.map(({ e, g, n }) => `
+        <button class="tarjeta-resumen" type="button" data-accion="ver" data-grupo="${g.id}" data-id="${esc(e.id)}" aria-label="Ver ${esc(e.titulo)}">
+          <span class="mini-panel">${Almacen.htmlMiniatura(e.video)}<span class="mini-play" aria-hidden="true">▶</span></span>
+          <strong class="tarjeta-titulo">${esc(e.titulo)}</strong>
+          <span class="ayuda"><span class="muestra" style="background:${esc(g.color)}"></span>${esc(Almacen.nombreCorto(g))} · Equipo ${n}</span>
+          <span class="tarjeta-cifras">
+            <span title="Vistas">👁 ${Social.compacto(Social.vistas(e.id))}</span>
+            <span title="Me gusta">👍 ${Social.compacto(Social.totalLikes(e.id))}</span>
+            <span title="Comentarios">💬 ${Social.compacto(Social.totalComentarios(e.id))}</span>
+          </span>
+        </button>`).join("")
+      : '<p class="ayuda">Todavía no hay videos.</p>';
+  }
+
+  $("#orden-resumen").addEventListener("change", pintarGaleriaResumen);
 
 
   /* ---------- Videos ---------- */
@@ -367,6 +401,7 @@
   // Cuando llegan me gusta o comentarios nuevos se actualizan la tabla y la ventana
   document.addEventListener("social", () => {
     if (!$("#sec-videos").hidden) pintarVideos();
+    if (!$("#sec-resumen").hidden && esAdmin()) pintarResumen();
     pintarVer();
   });
 

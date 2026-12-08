@@ -85,10 +85,22 @@
           <h2>Pendientes</h2>
           <div id="pendientes"></div>
 
+          <div class="encabezado">
+            <h2>Videos</h2>
+            <select id="orden-resumen" aria-label="Ordenar videos">
+              <option value="likes">Más me gusta</option>
+              <option value="comentarios">Más comentados</option>
+              <option value="vistas">Más vistos</option>
+              <option value="salon">Por salón</option>
+            </select>
+          </div>
+          <p class="ayuda">Toca un video para verlo con sus me gusta y comentarios.</p>
+          <div class="galeria-resumen" id="galeria-resumen"></div>
+
           <h2>Por salón</h2>
           <div class="tabla-contenedor">
             <table>
-              <thead><tr><th>Salón</th><th>Videos</th><th>Alumnos</th><th>Página</th></tr></thead>
+              <thead><tr><th>Salón</th><th>Videos</th><th>Alumnos</th><th class="cifra-celda">Vistas</th><th class="cifra-celda">👍</th><th class="cifra-celda">💬</th><th>Página</th></tr></thead>
               <tbody id="tabla-resumen"></tbody>
             </table>
           </div>
